@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rampart+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
@@ -94,10 +94,7 @@
     <div class="res-line"><p id="verdict" class="verdict"></p><p id="stats" class="stats"></p></div>
   </div>
   <div class="result-actions">
-    <button id="btnAgain" class="go small" data-t="again"></button>
-    <div class="row">
-      <a id="btnPost" class="mini" target="_blank" rel="noopener" data-t="post"></a>
-    </div>
+    <div class="agRow"><button id="btnAgain" class="go small" data-t="again"></button><a id="btnPost" class="xSq" target="_blank" rel="noopener" aria-label="Xでポスト"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></div>
   </div>
 </section>
 
@@ -128,7 +125,8 @@
 })();
 </script>
 <script src="sfx.js?v=11"></script>
-<script type="module" src="js/game.js?v=11"></script>
+<script type="module" src="js/game.js?v=12"></script>
 <script src="support.js?v=7" data-ja="風船" data-en="a balloon"></script>
+<script>(function(){var g=document.querySelector('.agRow');if(!g)return;var a=g.firstElementChild,x=g.lastElementChild;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 </body>
 </html>

@@ -190,3 +190,9 @@ button,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touc
 .tm-adlift .rank-big{font-size:40px}
 .tm-adlift #podium{max-height:190px}
 .tm-adlift #result.play .rank-big,.tm-adlift #result.play #podium{animation:none}
+.agRow{display:flex;gap:10px;align-items:stretch;justify-content:center;width:100%;flex:none}
+.agRow>:first-child{flex:1 1 auto;min-width:0;width:auto!important}
+.agRow .xSq{flex:none;box-sizing:border-box;width:50px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:12px;background:#000;color:#fff;box-shadow:0 4px 0 #3a3f47,0 6px 10px rgba(0,0,0,.4);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.agRow .xSq svg{width:44%;height:44%;fill:currentColor;stroke:none}
+
+.result-actions .agRow{width:auto}
