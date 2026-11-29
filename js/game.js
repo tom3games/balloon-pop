@@ -89,7 +89,7 @@ function applyLang() {
   document.documentElement.lang = lang
   for (const el of document.querySelectorAll('[data-t]')) { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v }
   $('howList').innerHTML = t('howItems').map((s, i) => `<li><i>${i + 1}</i><span>${s}</span></li>`).join('')
-  $('btnTitle').setAttribute('aria-label', lang === 'en' ? 'Title' : 'タイトルへ'); $('btnPost').setAttribute('aria-label', lang === 'en' ? 'Post on X' : 'Xでポスト')
+  $('btnTitle').setAttribute('aria-label', lang === 'en' ? 'Title' : 'タイトルへ'); $('btnPost').setAttribute('aria-label', lang === 'en' ? 'Post on X' : 'Xでポスト'); $('btnHow').setAttribute('aria-label', lang === 'en' ? 'How to play' : '遊び方')
   $('howKeys').textContent = touchMode ? '' : t('keysPc')
   $('btnMute').textContent = Snd.muted ? t('muteOff') : t('muteOn')
 }

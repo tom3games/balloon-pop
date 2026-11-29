@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rampart+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
@@ -33,8 +33,7 @@
     <p class="sub" data-t="sub"></p>
   </div>
   <div class="title-actions">
-    <button id="btnStart" class="go" data-t="start"></button>
-    <button id="btnHow" class="text-btn" data-t="how"></button>
+    <div class="stRow"><button id="btnStart" class="go" data-t="start"></button><button id="btnHow" class="qSq" type="button" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.2a3.1 3.1 0 1 1 4.6 2.7c-1 .6-1.6 1.2-1.6 2.4M12 17.8h.01" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   </div>
   <nav class="foot">
     <button id="btnLang" class="mini" data-t="lang"></button>
@@ -123,8 +122,9 @@
 })();
 </script>
 <script src="sfx.js?v=11"></script>
-<script type="module" src="js/game.js?v=12"></script>
+<script type="module" src="js/game.js?v=13"></script>
 <script src="support.js?v=7" data-ja="風船" data-en="a balloon"></script>
 <script>(function(){var g=document.querySelector('.agRow');if(!g)return;var a=g.firstElementChild,x=g.lastElementChild;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
+<script>(function(){var a=document.getElementById('btnStart'),x=document.getElementById('btnHow');if(!a||!x)return;function f(){var h=Math.max(a.offsetHeight,44);if(a.offsetHeight>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 </body>
 </html>
