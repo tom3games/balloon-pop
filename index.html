@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rampart+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
@@ -87,6 +87,7 @@
 
 <!-- 結果 -->
 <section id="result" class="screen hidden">
+  <button id="btnTitle" class="homeBtn" type="button" aria-label="タイトルへ"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
   <div class="res-wrap">
     <div id="rankBig" class="rank-big"></div>
     <canvas id="podium"></canvas>
@@ -95,9 +96,7 @@
   <div class="result-actions">
     <button id="btnAgain" class="go small" data-t="again"></button>
     <div class="row">
-      <button id="btnSave" class="mini" data-t="save"></button>
       <a id="btnPost" class="mini" target="_blank" rel="noopener" data-t="post"></a>
-      <button id="btnTitle" class="mini" data-t="toTitle"></button>
     </div>
   </div>
 </section>
@@ -129,7 +128,7 @@
 })();
 </script>
 <script src="sfx.js?v=11"></script>
-<script type="module" src="js/game.js?v=10"></script>
+<script type="module" src="js/game.js?v=11"></script>
 <script src="support.js?v=7" data-ja="風船" data-en="a balloon"></script>
 </body>
 </html>
