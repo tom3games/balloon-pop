@@ -38,7 +38,6 @@
   <nav class="foot">
     <button id="btnLang" class="mini" data-t="lang"></button>
     <button id="btnMute" class="mini"></button>
-    <a class="mini" href="https://tom3games.github.io/" data-t="more"></a>
   </nav>
 </section>
 
@@ -86,7 +85,6 @@
 
 <!-- 結果 -->
 <section id="result" class="screen hidden">
-  <button id="btnTitle" class="homeBtn" type="button" aria-label="タイトルへ"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
   <div class="res-wrap">
     <div id="rankBig" class="rank-big"></div>
     <canvas id="podium"></canvas>
@@ -122,7 +120,7 @@
 })();
 </script>
 <script src="sfx.js?v=11"></script>
-<script type="module" src="js/game.js?v=13"></script>
+<script type="module" src="js/game.js?v=14"></script>
 <script src="support.js?v=7" data-ja="風船" data-en="a balloon"></script>
 <script>(function(){var g=document.querySelector('.agRow');if(!g)return;var a=g.firstElementChild,x=g.lastElementChild;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 <script>(function(){var a=document.getElementById('btnStart'),x=document.getElementById('btnHow');if(!a||!x)return;function f(){var h=Math.min(Math.max(a.offsetHeight,44),60);if(a.offsetHeight>8){x.style.width=h+'px';x.style.height=h+'px'}}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
