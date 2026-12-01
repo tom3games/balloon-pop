@@ -81,17 +81,53 @@ const T = {
     postText: (n, c, s, sec) => `I ran from the balloon shop for ${sec}s and popped ${n} in Sky Balloon Pop (${s} pts)`
   }
 }
-let lang = store.get('bp.lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en')
-const t = k => T[lang][k]
+
+// 韓国語（2026-12-02）。足りない鍵は t() が英語に落とす
+T.ko = {
+  logo: '공중 풍선 터뜨리기', sub: '풍선 가게 형제에게 쫓기며 하늘의 풍선을 마구 터뜨린다',
+  start: '시작', how: '게임 방법', lang: '한국', more: '다른 게임', muteOn: '소리 켬', muteOff: '소리 끔', loading: '풍선을 부는 중',
+  howTitle: '게임 방법', ok: '알겠어',
+  howItems: [
+    '<b>큰 버튼</b>이나 건물・전봇대를 <b>터치</b>하면 와이어 발사. 한 번 더 누르면 놓는다. 공중에서 <b>땅을 탭</b>하면 땅에 걸려서 가속',
+    '풍선에 <b>뛰어들면</b> 터진다. 터뜨릴 때마다 조금씩 빨라진다',
+    '화가 난 <b>풍선 가게 삼형제</b>가 쫓아온다. 잡히면 등의 풍선이 하나 터진다. <b>2분</b> 동안 도망치면 남은 풍선이 보너스',
+    '빠르게 날면 따돌릴 수 있다. 땅에 있으면 따라잡힌다. <b>금 풍선</b>을 터뜨리면 등의 풍선이 하나 돌아온다'
+  ],
+  keysPc: 'PC: WASD・방향키로 이동　클릭으로 와이어(E도 가능)　Space로도 놓기・벽 차기　드래그로 둘러보기',
+  credit: '소리: Kenney, rubberduck, artisticdude, wubitog, poinl, Almitory 외(CC0). 캐릭터: KayKit(CC0)',
+  pause: '휴식', paused: '휴식 중', resume: '돌아가기', quit: '그만두기',
+  jump: '점프', tooFar: '닿지 않아',
+  hint1: '<small>요령</small>큰 버튼으로 동그라미 친 풍선에 와이어', hint1Pc: '<small>요령</small>건물이나 전봇대를 클릭(또는 E)해서 와이어',
+  hint2: '<small>요령</small>풍선 줄을 진자처럼 훑으면 연달아 터진다', hint3: '<small>요령</small>땅에 있으면 따라잡힌다. 날아서 도망쳐',
+  bros: ['첫째', '둘째', '셋째'], wake: ['<small>첫째</small>야! 그거 파는 거야!', '<small>둘째</small>형, 저 녀석이야?!', '<small>셋째</small>내 풍선…!'],
+  caughtL: [['하나에 ¥300이야!', '물어내!', '잡았다'], ['형, 해냈어!', '다음엔 안 놓쳐', '봐, 내가 뭐랬어'], ['내가 이겼어…', '미안, 터뜨릴게', '내 풍선 마음, 알겠어?']],
+  near: '쫓아온다!', life: '등의 풍선이 하나 돌아왔다', lastOne: '이제 하나!',
+  gold: '금 풍선 ×5',
+  odd: ['그거, 딸 생일 풍선인데…', '사장님 환갑 축하 풍선이…', '프러포즈용이었는데', '헤헤… 내 풍선… 헤', '안에 비상금 넣어뒀는데', '그거 선거용… 뭐, 괜찮아', '강아지 이름 써놨는데', '터지는 소리에 낮잠에서 깼잖아'], comboN: n => `${n}콤보!`, comboEnd: n => `${n}콤보`, last30: '30초 남음', last10: '10초 남음', end: '거기까지',
+  again: '한 번 더', save: '이미지 저장', post: 'X에 포스트', toTitle: '타이틀', ptsUnit: '점', pop: '개', combo: '콤보', statTime: '도망', downEnd: '전부 터졌다…', escaped: (n, b) => `도망쳤다!<br><small>남은 풍선 ${n}개 +${b}점</small>`, statEscaped: '도망 성공',
+  statPop: '터뜨림', statCombo: '최고 콤보', statAir: '하늘에 있던 시간',
+  titles: ['견습생', '풍선 사냥꾼', '하늘의 풍선 킬러', '풍선의 왕'],
+  verdict: ['먼저 풍선 줄을 훑어 보자', '잘 나는데', '콤보가 이어지고 있어', '하늘의 주인. 동네 아이들이 울고 있다'],
+  resLine: (n, c, s) => `${s}초 도망치며 ${n}개 터뜨림`,
+  broLine: '삼형제 “다음엔 사 가세요”',
+  postText: (n, c, s, sec) => `공중 풍선 터뜨리기에서 풍선 가게를 ${sec}초 동안 피해 ${n}개를 터뜨렸다 (${s}점)`
+}
+const navL = (navigator.language || 'ja').slice(0, 2)
+const qLang = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2)
+let lang = ['ja', 'en', 'ko'].includes(qLang) ? qLang : store.get('bp.lang') || (navL === 'ja' ? 'ja' : navL === 'ko' ? 'ko' : 'en')
+if (!T[lang]) lang = 'ja'
+const t = k => (T[lang][k] ?? T.en[k])
 const touchMode = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
 document.body.classList.toggle('is-touch', touchMode)
 function applyLang() {
   document.documentElement.lang = lang
   for (const el of document.querySelectorAll('[data-t]')) { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v }
   $('howList').innerHTML = t('howItems').map((s, i) => `<li><i>${i + 1}</i><span>${s}</span></li>`).join('')
-  $('btnPost').setAttribute('aria-label', lang === 'en' ? 'Post on X' : 'Xでポスト'); $('btnHow').setAttribute('aria-label', lang === 'en' ? 'How to play' : '遊び方')
+  $('btnPost').setAttribute('aria-label', lang === 'en' ? 'Post on X' : lang === 'ko' ? 'X에 포스트' : 'Xでポスト'); $('btnHow').setAttribute('aria-label', lang === 'en' ? 'How to play' : lang === 'ko' ? '게임 방법' : '遊び方')
   $('howKeys').textContent = touchMode ? '' : t('keysPc')
   $('btnMute').textContent = Snd.muted ? t('muteOff') : t('muteOn')
+  $('btnLang').innerHTML = langBtnHtml(); document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang)))
+  if (lang === 'ko' && document.fonts) document.fonts.load('700 20px "Gothic A1"', '가').catch(() => {})
 }
 
 // ---------------------------------------------------------------- 音（録音素材だけ）
@@ -499,7 +535,7 @@ function onGameEvent(e) {
     fx.flash && fx.flash(e.x, e.y, e.z)
     hitStop = e.gold ? 0.07 : 0.025; fovKick = Math.max(fovKick - (e.gold ? 5 : 1.5), -8); fx.addShake(e.gold ? 0.45 : 0.12)
     if (e.gold) { sfx('ding', { vol: 0.7, delay: 0.05 }); sfx('pick', { vol: 0.6, delay: 0.1 }); flashA = 1; say(t('gold'), 1.2, 'good') }
-    else if (e.odd) { const L = t('odd'); say('<small>下から声</small>' + L[e.line % L.length], 2.0, 'small') }
+    else if (e.odd) { const L = t('odd'); say('<small>' + (lang === 'ko' ? '아래에서 들린 목소리' : '下から声') + '</small>' + L[e.line % L.length], 2.0, 'small') }
     floatPts(e)
     if (e.combo > 0 && e.combo % 10 === 0) { say(t('comboN')(e.combo), 1.4, 'big'); sfx('clap', { vol: 0.35 }) }
     comboBump()
@@ -535,7 +571,7 @@ function showResult() {
   $('rankBig').textContent = R.titles[rk]
   $('rankBig').className = 'rank-big r' + (4 - rk)
   const air = Math.round(m.airT / Math.max(1, m.t) * 100)
-  $('stats').innerHTML = `<span>${m.escaped ? R.statEscaped : R.statTime} <b>${Math.floor(Math.min(m.t, BAL.sec))}${lang === 'ja' ? '秒' : 's'}</b></span><span>${R.statPop} <b>${m.popped}</b></span><span>${R.statCombo} <b>${m.bestCombo}</b></span>`
+  $('stats').innerHTML = `<span>${m.escaped ? R.statEscaped : R.statTime} <b>${Math.floor(Math.min(m.t, BAL.sec))}${({ ja: '秒', en: 's', ko: '초' })[lang]}</b></span><span>${R.statPop} <b>${m.popped}</b></span><span>${R.statCombo} <b>${m.bestCombo}</b></span>`
   $('verdict').textContent = R.verdict[rk]
   sfx(rk >= 3 ? 'win' : rk === 2 ? 'mid' : rk === 1 ? 'meh' : 'lose', { vol: 0.8 })
   if (rk >= 2) sfx('clap', { vol: 0.6, delay: 0.4 })
@@ -565,7 +601,7 @@ function drawResult(cv, rk) {
     x.fillStyle = col; x.beginPath(); x.ellipse(bx, by, r, r * 1.15, 0, 0, Math.PI * 2); x.fill()
     x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(bx - r * 0.35, by - r * 0.4, r * 0.22, r * 0.32, -0.5, 0, Math.PI * 2); x.fill()
   }
-  const font = '"Zen Kaku Gothic New", sans-serif'
+  const font = '"Zen Kaku Gothic New", "Gothic A1", "Apple SD Gothic Neo", sans-serif'
   x.textAlign = 'center'
   x.fillStyle = '#fff'; x.font = `900 92px ${font}`; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 12
   x.fillText(String(m.score), W / 2, 112)
@@ -582,7 +618,26 @@ $('btnStart').onclick = () => startMatch()
 $('btnAgain').onclick = () => startMatch()
 $('btnHow').onclick = () => { Snd.init(); show('how') }
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => show('title')
-$('btnLang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('bp.lang', lang); applyLang() }
+// 言語: ボタンを押すと 日本語/English/한국어 の一覧が開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+const LANG_CODE = { ja: 'JA', en: 'EN', ko: '한국' }
+function langBtnHtml() { return '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;margin-right:4px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_CODE[lang] + '<i style="display:inline-block;margin-left:5px;vertical-align:2px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.8"></i>' }
+const langMenuEl = (() => {
+  const st = document.createElement('style'); st.textContent = '#langMenu{position:fixed;z-index:9999;display:flex;flex-direction:column;min-width:132px;background:rgba(24,22,28,.96);border:1px solid rgba(255,255,255,.35);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);overflow:hidden}#langMenu[hidden]{display:none}#langMenu button{height:44px;padding:0 16px;text-align:left;font-weight:700;font-size:15px;color:#fff;background:none;border:0;font-family:"Gothic A1","Apple SD Gothic Neo","Zen Kaku Gothic New","Hiragino Sans",sans-serif;cursor:pointer}#langMenu button+button{border-top:1px solid rgba(255,255,255,.15)}#langMenu button[aria-checked="true"]{background:rgba(255,255,255,.16)}#langMenu button[aria-checked="true"]::before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 2px -6px;border-radius:50%;background:#fff}'
+  document.head.appendChild(st)
+  const m = document.createElement('div'); m.id = 'langMenu'; m.hidden = true; m.setAttribute('role', 'menu')
+  m.innerHTML = '<button role="menuitemradio" data-l="ja">日本語</button><button role="menuitemradio" data-l="en">English</button><button role="menuitemradio" data-l="ko">한국어</button>'
+  document.body.appendChild(m); return m
+})()
+function langMenu(open) {
+  const b = $('btnLang')
+  if (open) { langMenuEl.hidden = false; const r = b.getBoundingClientRect(), h = langMenuEl.offsetHeight, w = langMenuEl.offsetWidth; langMenuEl.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.right - w)) + 'px'; langMenuEl.style.top = (r.bottom + 4 + h > innerHeight ? Math.max(6, r.top - 4 - h) : r.bottom + 4) + 'px' } else langMenuEl.hidden = true
+  b.setAttribute('aria-expanded', String(open))
+}
+$('btnLang').setAttribute('aria-haspopup', 'true'); $('btnLang').setAttribute('aria-label', 'Language')
+$('btnLang').onclick = e => { e.stopPropagation(); langMenu(langMenuEl.hidden) }
+langMenuEl.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); lang = b.dataset.l; store.set('bp.lang', lang); langMenu(false); applyLang() }))
+document.addEventListener('click', e => { if (langMenuEl.hidden || e.target.closest('#langMenu,#bLang')) return; langMenu(false); e.preventDefault(); e.stopPropagation() }, true)
+
 $('btnMute').onclick = () => { Snd.init(); Snd.setMute(!Snd.muted); store.set('bp.mute', Snd.muted ? '1' : '0'); applyLang() }
 $('btnPause').onclick = () => setPause(true)
 $('btnResume').onclick = () => setPause(false)
@@ -774,7 +829,7 @@ function render(dt) {
 window.tt = {
   get mode() { return mode }, log, LOOK, get m() { return m }, get me() { return me() }, BAL, RUN, world, camera, touchMode, rayHit, cam,
   lockTarget: () => m && lockTarget(m, me().r, null), alive: () => m ? alive(m) : [],
-  start: seed => startMatch(seed), toTitle, showResult, setLang: l => { lang = l; applyLang() }, get lang() { return lang },
+  start: seed => startMatch(seed), toTitle, showResult, T, setLang: l => { lang = l; applyLang() }, get lang() { return lang },
   dbg: {
     pause: on => { dbgPause = on }, step: n => { for (let i = 0; i < n; i++) stepOnce(); render(STEP) },
     teleport: (x, y, z, yaw) => { const r = me().r; Object.assign(r, { x, y, z, vx: 0, vy: 0, vz: 0, rope: null, climbing: null, grounded: y < 0.1 }); if (yaw != null) r.yaw = yaw },

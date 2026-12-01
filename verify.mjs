@@ -23,7 +23,7 @@ async function t(name, fn) {
 }
 const expect = (c, msg) => { if (!c) throw new Error(msg) }
 const GL = ['--use-angle=metal', '--enable-unsafe-swiftshader']
-async function open(browser, opts = {}) {
+async function open(browser, opts = {}, q = '') {
   const ctx = await browser.newContext({ locale: 'ja-JP', viewport: { width: 390, height: 844 }, ...opts })
   await muteContext(ctx)
   await ctx.addInitScript(() => { try { localStorage.clear() } catch (e) {} })
@@ -31,7 +31,7 @@ async function open(browser, opts = {}) {
   p.on('pageerror', e => p.errs.push('pageerror ' + e.message))
   p.on('console', m => { if (m.type() === 'error' && !/GL Driver|WebGL|GPU stall/.test(m.text())) p.errs.push('console ' + m.text()) })
   p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) p.errs.push('reqfail ' + r.url()) })
-  await p.goto(URL0); await p.waitForFunction(() => window.__ttReady, null, { timeout: 20000 })
+  await p.goto(URL0 + q); await p.waitForFunction(() => window.__ttReady, null, { timeout: 20000 })
   return p
 }
 const overflow = p => p.evaluate(() => {
@@ -405,10 +405,36 @@ await t('音: 鳴らした回数が数えられ、テスト中は実際に無音
   expect(r.calls > 0 && r.played >= 5 && r.ok, JSON.stringify(r)); return r
 })
 await t('英語に切り替わる', async () => {
-  await p.click('#btnTitle'); await p.click('#btnLang')
+  await p.evaluate(() => tt.toTitle()); await p.evaluate(() => { document.getElementById('btnLang').click(); document.querySelector('#langMenu [data-l="en"]').click() })
   const r = await p.evaluate(() => ({ start: document.getElementById('btnStart').textContent, logo: document.querySelector('.logo').textContent, lang: document.documentElement.lang }))
   expect(r.start === 'Play' && r.lang === 'en' && /Balloon/.test(r.logo), JSON.stringify(r))
-  await p.click('#btnLang')
+  await p.evaluate(() => { document.getElementById('btnLang').click(); document.querySelector('#langMenu [data-l="ja"]').click() })
+})
+await t('韓国語: 一覧で ja/en/ko を選べる・外を押すと閉じる・鍵の抜けとかな残りなし・通し', async () => {
+  const JP = /[ぁ-んァ-ヶ一-龠「」]/
+  const cov = await p.evaluate(() => { const T = tt.T, miss = [], kana = []; const K = /[ぁ-んァ-ヶ一-龠「」]/; const walk = (a, b, path) => { if (typeof a === 'string') { if (typeof b !== 'string') miss.push(path); else if (K.test(b)) kana.push(path) } else if (typeof a === 'function') { if (typeof b !== 'function') miss.push(path); else if (K.test(String(b(1, 2, 3, 4)))) kana.push(path) } else if (a && typeof a === 'object') { if (!b) miss.push(path); else for (const k in a) walk(a[k], b[k], path + '.' + k) } }; for (const k in T.ja) walk(T.ja[k], T.ko[k], k); return { miss, kana } })
+  expect(!cov.miss.length && !cov.kana.length, JSON.stringify(cov))
+  const pick = async l => { await p.evaluate(() => document.getElementById('btnLang').click()); const open = await p.evaluate(() => !document.getElementById('langMenu').hidden); await p.evaluate(l => document.querySelector(`#langMenu [data-l="${l}"]`).click(), l); return open + ':' + await p.evaluate(() => document.documentElement.lang + ':' + document.getElementById('btnLang').textContent) }
+  const seq = [await pick('en'), await pick('ko'), await pick('ja'), await pick('ko')]
+  expect(seq.join() === 'true:en:EN,true:ko:한국,true:ja:JA,true:ko:한국', seq.join())
+  await p.evaluate(() => document.getElementById('btnLang').click()); await p.mouse.click(5, 300); expect(await p.evaluate(() => document.getElementById('langMenu').hidden), 'outside click closes')
+  const ui = await p.evaluate(() => document.body.innerText + [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join(' '))
+  expect(!JP.test(ui) && /[가-힣]/.test(ui), ui.slice(0, 200))
+  await p.click('#btnHow'); const how = await p.evaluate(() => document.getElementById('howList').innerText + document.querySelector('.credit').innerText); await p.click('[data-close]'); expect(!JP.test(how), how.slice(0, 120))
+  await p.click('#btnStart'); await p.waitForTimeout(700); const hud = await p.evaluate(() => document.body.innerText); expect(!JP.test(hud), hud.slice(0, 200))
+  await p.evaluate(() => tt.showResult()); await p.waitForTimeout(900)
+  const end = await p.evaluate(() => document.body.innerText + (document.getElementById('tmSupport') || {}).textContent + (document.getElementById('tmHome') || {}).textContent)
+  expect(!JP.test(end) && /[가-힣]/.test(end), end.slice(0, 300))
+  await p.screenshot({ path: `${ROOT}/shots/ko-result.png` })
+  await p.evaluate(() => { tt.toTitle(); document.getElementById('btnLang').click(); document.querySelector('#langMenu [data-l="ja"]').click() })
+  return end.replace(/\s+/g, ' ').slice(0, 80)
+})
+await t('韓国語: ?lang=ko と韓国語の端末で韓国語で開く', async () => {
+  const c = await browser.newContext({ locale: 'ko-KR', viewport: { width: 390, height: 844 } }); await muteContext(c); const a = await c.newPage(); await a.goto(URL0); await a.waitForFunction(() => window.__ttReady, null, { timeout: 20000 })
+  const k1 = await a.evaluate(() => [document.documentElement.lang, document.getElementById('btnLang').textContent, document.getElementById('btnStart').textContent]); await c.close()
+  const c2 = await browser.newContext({ locale: 'ja-JP', viewport: { width: 390, height: 844 } }); await muteContext(c2); const b = await c2.newPage(); await b.goto(URL0 + '?lang=ko'); await b.waitForFunction(() => window.__ttReady, null, { timeout: 20000 })
+  const k2 = await b.evaluate(() => document.documentElement.lang); await c2.close()
+  expect(k1[0] === 'ko' && /[가-힣]/.test(k1[2]) && k2 === 'ko', JSON.stringify({ k1, k2 })); return { k1, k2 }
 })
 await t('スワイプの見回し感度（横 0.00792・縦 0.00528）。115px 動かすと 0.9108rad 回る', async () => {
   await p.click('#btnStart'); await p.evaluate(() => { tt.dbg.pause(true); tt.dbg.sleepBros(true) })
@@ -540,6 +566,16 @@ for (const [w, h, name] of SIZES) {
   await t(`${name}: はみ出し・エラーなし`, async () => { const o = await overflow(q); expect(o.sw <= o.W && !o.bad.length && !q.errs.length, JSON.stringify(o) + q.errs.join('|')) })
   await q.close()
 }
+{
+  const q = await open(browser, { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true }, '?lang=ko'); const views = {}
+  await q.waitForTimeout(600); views.title = await fit(q); await q.screenshot({ path: `${ROOT}/shots/ko-small-title.png` })
+  await q.click('#btnHow'); views.how = await fit(q); await q.screenshot({ path: `${ROOT}/shots/ko-small-how.png` }); await q.click('[data-close]')
+  await q.click('#btnStart'); await q.waitForTimeout(900); views.play = await fit(q); await q.screenshot({ path: `${ROOT}/shots/ko-small-play.png` })
+  await q.evaluate(() => tt.showResult()); await q.waitForTimeout(900); views.result = await fit(q); await q.screenshot({ path: `${ROOT}/shots/ko-small-result.png` })
+  for (const [v, r] of Object.entries(views)) await t(`韓国語 360x640: 収まる ${v}`, async () => { expect(!r.over.length, JSON.stringify(r)) })
+  await t('韓国語 360x640: はみ出し・エラーなし', async () => { const o = await overflow(q); expect(o.sw <= o.W && !o.bad.length && !q.errs.length, JSON.stringify(o) + q.errs.join('|')) })
+  await q.close()
+}
 await browser.close()
 
 // ---------------------------------------------------------------- WebKit（iPhone 相当）
@@ -618,6 +654,12 @@ await t('WebKit: 別のページへ移る（pagehide）と止まり、戻るで�
   const h = JSON.parse(hid || '{}')
   expect(pre >= 1 && h.away && h.playing === 0 && back.playing === 0 && back.mute && wp.errs.length === 0, JSON.stringify({ pre, h, back, e: wp.errs })); return { pre, h, back }
 })
+{
+  const wk = await open(wb, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, '?lang=ko')
+  await wk.waitForTimeout(500); await wk.screenshot({ path: `${ROOT}/shots/ko-webkit-title.png` })
+  await wk.click('#btnStart'); await wk.waitForTimeout(900); await wk.evaluate(() => tt.showResult()); await wk.waitForTimeout(900); await wk.screenshot({ path: `${ROOT}/shots/ko-webkit-result.png` })
+  await t('WebKit 韓国語: 結果が収まり、エラーなし', async () => { const f = await fit(wk), o = await overflow(wk); expect(!f.over.length && o.sw <= o.W && !wk.errs.filter(e => !/ResizeObserver/.test(e)).length, JSON.stringify({ f, o, e: wk.errs })) })
+}
 await wb.close()
 server.kill()
 console.log(results.join('\n'))
